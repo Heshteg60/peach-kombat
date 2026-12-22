@@ -135,15 +135,12 @@
       gap: 8px;
     }
 
-    .hud-4 {
+    .hud-3 {
       flex: 1;
       min-width: 0;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-    }
-    @media (max-width: 640px) {
-      .hud-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .hud-cell {
@@ -177,6 +174,25 @@
     }
     .hud-val.ok { color: var(--ok); }
     .hud-val.accent { color: var(--accent); }
+
+    .gear-btn {
+      flex-shrink: 0;
+      width: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .gear-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
 
     .tabs-bar {
       max-width: 1200px;
@@ -309,6 +325,9 @@
       padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
       background: var(--bg);
       border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .compact-bar {
@@ -319,6 +338,12 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
+    }
+    .compact-bar.clickable {
+      cursor: pointer;
+    }
+    .compact-bar.clickable:active {
+      transform: scale(0.99);
     }
 
     .bar-head {
@@ -343,6 +368,9 @@
       width: 0%;
       background: var(--accent);
       transition: width 0.14s linear;
+    }
+    .bar-fill.ok {
+      background: var(--ok);
     }
 
     .scroll-view {
@@ -666,7 +694,7 @@
   <div id="app">
     <header class="header-wrap">
       <div class="top-row">
-        <div class="hud-4">
+        <div class="hud-3">
           <div class="hud-cell">
             <div class="hud-label">Персикоины (ПК)</div>
             <div id="hudPk" class="hud-val">0</div>
@@ -679,11 +707,13 @@
             <div class="hud-label">Прибыль/час</div>
             <div id="hudPph" class="hud-val accent">0</div>
           </div>
-          <div class="hud-cell">
-            <div class="hud-label">Множитель</div>
-            <div id="hudMult" class="hud-val">x1.00</div>
-          </div>
         </div>
+        <button id="gearBtn" type="button" class="gear-btn decor-btn" aria-label="Настройки">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.09H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
       </div>
 
       <nav class="tabs-bar" id="tabsBar">
@@ -691,11 +721,8 @@
         <button type="button" data-tab="upgrades" class="tab-btn decor-btn">Прокачка</button>
         <button type="button" data-tab="skins" class="tab-btn decor-btn">Скины</button>
         <button type="button" data-tab="exchange" class="tab-btn decor-btn">Биржа</button>
-        <button type="button" data-tab="trade" class="tab-btn decor-btn">Трейд</button>
         <button type="button" data-tab="cases" class="tab-btn decor-btn">Кейсы</button>
-        <button type="button" data-tab="quests" class="tab-btn decor-btn">Цели</button>
         <button type="button" data-tab="stats" class="tab-btn decor-btn">Статистика</button>
-        <button type="button" data-tab="settings" class="tab-btn decor-btn">Настройки</button>
       </nav>
     </header>
 
@@ -703,6 +730,16 @@
       <section id="tapView">
         <canvas id="sceneCanvas"></canvas>
         <div class="tap-footer">
+          <div id="questBanner" class="compact-bar clickable" role="button" tabindex="0">
+            <div class="bar-head">
+              <span><strong>Цель:</strong> <span id="questBannerTitle">Сделайте 40 шлепков</span></span>
+              <span id="questBannerProgress" class="tabular" style="font-weight:700; color:var(--ok);">0 / 40</span>
+            </div>
+            <div class="bar-track">
+              <div id="questBannerBar" class="bar-fill ok" style="width:0%;"></div>
+            </div>
+          </div>
+
           <div class="compact-bar">
             <div class="bar-head">
               <span><strong>Энергия:</strong> <span id="energyText" class="tabular">200 / 200</span> (-10 за удар)</span>
@@ -761,102 +798,109 @@
 
       <section id="view-exchange" class="scroll-view hidden">
         <div class="container" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="grid-3">
-            <div class="card">
-              <div class="hud-label">Покупка 1 Криптокоина</div>
-              <div id="exBuyRate" class="tabular" style="font-size:18px; font-weight:800; color:var(--ok); margin-top:4px;">1 000 ПК</div>
+          <div class="section-head" style="margin-bottom:0;">
+            <div>
+              <h1 class="section-title">Биржа</h1>
+              <p class="section-sub">Курс криптокоинов, продажа дубликатов и переводы.</p>
             </div>
-            <div class="card">
-              <div class="hud-label">Продажа 1 Криптокоина</div>
-              <div id="exSellRate" class="tabular" style="font-size:18px; font-weight:800; color:var(--warn); margin-top:4px;">960 ПК</div>
-            </div>
-            <div class="card">
-              <div class="hud-label">Баланс Криптокоинов</div>
-              <div id="exCryptoBal" class="tabular" style="font-size:18px; font-weight:800; margin-top:4px;">0.0000</div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" data-ex-sub="market" class="btn btn-accent ex-sub decor-btn">Курс и обмен</button>
+              <button type="button" data-ex-sub="p2p" class="btn ex-sub decor-btn">P2P Трейд</button>
             </div>
           </div>
 
-          <div class="ex-layout">
-            <div style="display:flex; flex-direction:column; gap:12px;">
-              <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-                <div style="font-size:14px; font-weight:800;">Калькулятор покупки</div>
-                <div class="calc-row">
-                  <div>
-                    <label class="hud-label" style="display:block; margin-bottom:4px;">Криптокоины</label>
-                    <input id="calcCryptoInput" type="number" min="0" step="0.1" value="1" class="input" />
-                  </div>
-                  <div style="padding-bottom:10px; font-weight:800; color:var(--muted);">-&gt;</div>
-                  <div>
-                    <label class="hud-label" style="display:block; margin-bottom:4px;">Стоимость (ПК)</label>
-                    <input id="calcPkInput" type="number" min="0" step="100" value="1000" class="input" />
-                  </div>
-                </div>
-                <button id="buyCryptoBtn" type="button" class="btn btn-ok decor-btn" style="width:100%;">Купить</button>
+          <div id="exMarketPanel" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="grid-3">
+              <div class="card">
+                <div class="hud-label">Покупка 1 Криптокоина</div>
+                <div id="exBuyRate" class="tabular" style="font-size:18px; font-weight:800; color:var(--ok); margin-top:4px;">1K ПК</div>
               </div>
-
-              <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-                <div style="font-size:14px; font-weight:800;">Продажа Криптокоинов</div>
-                <div>
-                  <label class="hud-label" style="display:block; margin-bottom:4px;">Количество</label>
-                  <input id="sellCryptoInput" type="number" min="0" step="0.1" value="0" class="input" />
-                </div>
-                <div class="pct-row">
-                  <button type="button" data-sell-pct="0.25" class="btn decor-btn">25%</button>
-                  <button type="button" data-sell-pct="0.5" class="btn decor-btn">50%</button>
-                  <button type="button" data-sell-pct="0.75" class="btn decor-btn">75%</button>
-                  <button type="button" data-sell-pct="1" class="btn decor-btn">100%</button>
-                </div>
-                <button id="sellCryptoBtn" type="button" class="btn btn-accent decor-btn" style="width:100%;">Продать</button>
+              <div class="card">
+                <div class="hud-label">Продажа 1 Криптокоина</div>
+                <div id="exSellRate" class="tabular" style="font-size:18px; font-weight:800; color:var(--warn); margin-top:4px;">960 ПК</div>
+              </div>
+              <div class="card">
+                <div class="hud-label">Баланс Криптокоинов</div>
+                <div id="exCryptoBal" class="tabular" style="font-size:18px; font-weight:800; margin-top:4px;">0.0000</div>
               </div>
             </div>
 
+            <div class="ex-layout">
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+                  <div style="font-size:14px; font-weight:800;">Калькулятор покупки</div>
+                  <div class="calc-row">
+                    <div>
+                      <label class="hud-label" style="display:block; margin-bottom:4px;">Криптокоины</label>
+                      <input id="calcCryptoInput" type="number" min="0" step="0.1" value="1" class="input" />
+                    </div>
+                    <div style="padding-bottom:10px; font-weight:800; color:var(--muted);">-&gt;</div>
+                    <div>
+                      <label class="hud-label" style="display:block; margin-bottom:4px;">Стоимость (ПК)</label>
+                      <input id="calcPkInput" type="number" min="0" step="100" value="1000" class="input" />
+                    </div>
+                  </div>
+                  <button id="buyCryptoBtn" type="button" class="btn btn-ok decor-btn" style="width:100%;">Купить</button>
+                </div>
+
+                <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+                  <div style="font-size:14px; font-weight:800;">Продажа Криптокоинов</div>
+                  <div>
+                    <label class="hud-label" style="display:block; margin-bottom:4px;">Количество</label>
+                    <input id="sellCryptoInput" type="number" min="0" step="0.1" value="0" class="input" />
+                  </div>
+                  <div class="pct-row">
+                    <button type="button" data-sell-pct="0.25" class="btn decor-btn">25%</button>
+                    <button type="button" data-sell-pct="0.5" class="btn decor-btn">50%</button>
+                    <button type="button" data-sell-pct="0.75" class="btn decor-btn">75%</button>
+                    <button type="button" data-sell-pct="1" class="btn decor-btn">100%</button>
+                  </div>
+                  <button id="sellCryptoBtn" type="button" class="btn btn-accent decor-btn" style="width:100%;">Продать</button>
+                </div>
+
+                <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+                  <div style="font-size:14px; font-weight:800;">Дубликаты скинов</div>
+                  <div id="dupesList" style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--muted);">Нет дубликатов.</div>
+                </div>
+              </div>
+
+              <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <div>
+                    <div style="font-size:14px; font-weight:800;">Живой график курса</div>
+                    <div style="font-size:11px; color:var(--muted);">Обновление каждые 1.6 сек</div>
+                  </div>
+                  <span class="card" style="padding:4px 8px; font-size:11px; font-weight:700; color:var(--muted);">Спред 4%</span>
+                </div>
+                <canvas id="rateCanvas"></canvas>
+                <div id="exLog" style="max-height:110px; overflow-y:auto; font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:4px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="exP2pPanel" style="display:none; max-width:720px; width:100%; margin:0 auto;">
             <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <h2 class="section-title" style="font-size:15px;">Переводы по ссылке (#gift=...)</h2>
+              <p class="section-sub">Создание подарочной ссылки и активация полученных переводов.</p>
+              <div class="grid-2">
                 <div>
-                  <div style="font-size:14px; font-weight:800;">Живой график курса</div>
-                  <div style="font-size:11px; color:var(--muted);">Обновление каждые 1.6 сек</div>
+                  <label class="hud-label" style="display:block; margin-bottom:4px;">Сумма ПК</label>
+                  <input id="giftPkInput" type="number" min="0" step="1" value="0" class="input" />
                 </div>
-                <span class="card" style="padding:4px 8px; font-size:11px; font-weight:700; color:var(--muted);">Спред 4%</span>
+                <div>
+                  <label class="hud-label" style="display:block; margin-bottom:4px;">Скин персика</label>
+                  <select id="giftSkinSelect" class="select"></select>
+                </div>
               </div>
-              <canvas id="rateCanvas"></canvas>
-              <div id="exLog" style="max-height:110px; overflow-y:auto; font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:4px;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="view-trade" class="scroll-view hidden">
-        <div class="container" style="max-width:720px; display:flex; flex-direction:column; gap:12px;">
-          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-            <h1 class="section-title">Секретный код</h1>
-            <p class="section-sub">Безлимитный код: <code style="background:var(--surface-2); padding:2px 6px; border-radius:4px; border:1px solid var(--border);">peach://10k</code></p>
-            <div style="display:flex; gap:8px;">
-              <input id="promoInput" type="text" placeholder="peach://10k" class="input" />
-              <button id="promoApplyBtn" type="button" class="btn btn-accent decor-btn" style="flex-shrink:0;">Применить</button>
-            </div>
-          </div>
-
-          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-            <h2 class="section-title" style="font-size:15px;">Переводы по ссылке (#gift=...)</h2>
-            <p class="section-sub">Локальная защита от повторной активации без сервера.</p>
-            <div class="grid-2">
-              <div>
-                <label class="hud-label" style="display:block; margin-bottom:4px;">Сумма ПК</label>
-                <input id="giftPkInput" type="number" min="0" step="1" value="0" class="input" />
+              <button id="createGiftBtn" type="button" class="btn btn-accent decor-btn">Списать и создать ссылку</button>
+              <div id="giftOutBox" style="display:none; gap:6px; flex-direction:column;">
+                <input id="giftOutInput" type="text" readonly class="input" style="font-size:11px;" />
+                <button id="copyGiftBtn" type="button" class="btn decor-btn">Копировать</button>
               </div>
-              <div>
-                <label class="hud-label" style="display:block; margin-bottom:4px;">Скин персика</label>
-                <select id="giftSkinSelect" class="select"></select>
+              <div style="display:flex; gap:8px; padding-top:4px;">
+                <input id="claimGiftInput" type="text" placeholder="Вставьте #gift=..." class="input" style="font-size:12px;" />
+                <button id="claimGiftBtn" type="button" class="btn btn-ok decor-btn" style="flex-shrink:0;">Забрать</button>
               </div>
-            </div>
-            <button id="createGiftBtn" type="button" class="btn btn-accent decor-btn">Списать и создать ссылку</button>
-            <div id="giftOutBox" style="display:none; gap:6px; flex-direction:column;">
-              <input id="giftOutInput" type="text" readonly class="input" style="font-size:11px;" />
-              <button id="copyGiftBtn" type="button" class="btn decor-btn">Копировать</button>
-            </div>
-            <div style="display:flex; gap:8px; padding-top:4px;">
-              <input id="claimGiftInput" type="text" placeholder="Вставьте #gift=..." class="input" style="font-size:12px;" />
-              <button id="claimGiftBtn" type="button" class="btn btn-ok decor-btn" style="flex-shrink:0;">Забрать</button>
             </div>
           </div>
         </div>
@@ -874,24 +918,12 @@
         </div>
       </section>
 
-      <section id="view-quests" class="scroll-view hidden">
-        <div class="container" style="max-width:780px;">
-          <div class="section-head">
-            <div>
-              <h1 class="section-title">Ежедневные цели</h1>
-              <p class="section-sub">Задания на количество шлепков.</p>
-            </div>
-          </div>
-          <div id="questsList" style="display:flex; flex-direction:column; gap:10px;"></div>
-        </div>
-      </section>
-
       <section id="view-stats" class="scroll-view hidden">
         <div class="container" style="max-width:820px; display:flex; flex-direction:column; gap:12px;">
           <div class="section-head">
             <div>
               <h1 class="section-title">Статистика и рейтинг</h1>
-              <p id="leaderboardModeText" class="section-sub">Локальный рейтинг.</p>
+              <p id="leaderboardModeText" class="section-sub">Онлайн-рейтинг (Firebase).</p>
             </div>
           </div>
 
@@ -923,13 +955,13 @@
               </div>
               <div class="card" style="background:var(--surface-2);">
                 <div class="hud-label">Требуется ПК</div>
-                <div id="rebirthReq" style="font-size:18px; font-weight:800; margin-top:4px;">25 000 ПК</div>
+                <div id="rebirthReq" style="font-size:18px; font-weight:800; margin-top:4px;">25K ПК</div>
               </div>
             </div>
             <button id="rebirthBtn" type="button" class="btn btn-accent decor-btn" style="width:100%;">Выполнить Rebirth</button>
           </div>
           <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="font-size:14px; font-weight:800;">Таблица лидеров</div>
+            <div style="font-size:14px; font-weight:800;">Таблица лидеров (по общему заработку ПК)</div>
             <div id="leaderboardList" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         </div>
@@ -968,6 +1000,19 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div id="questsModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:520px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+        <div>
+          <h2 class="section-title">Ежедневные цели</h2>
+          <p class="section-sub">Выполняйте задания на количество шлепков.</p>
+        </div>
+        <button id="questsCloseBtn" type="button" class="btn decor-btn">Закрыть</button>
+      </div>
+      <div id="questsModalList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
   </div>
 
   <div id="nickModal" class="modal-backdrop">
@@ -1044,10 +1089,45 @@
         }
       } catch (_) {}
 
-      const FIREBASE_DB_URL = '';
+      const FIREBASE_DB_URL = 'https://taptappeach-default-rtdb.firebaseio.com';
       const SAVE_KEY = 'peach_kombat_v3';
+      const USER_ID_KEY = 'peach_kombat_uid_v1';
       const ENERGY_COST = 10;
       const SECRET_CODE = 'peach://10k';
+
+      function getOrCreateUserId() {
+        try {
+          if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+            const tgId = `tg_${String(tg.initDataUnsafe.user.id)}`;
+            localStorage.setItem(USER_ID_KEY, tgId);
+            return tgId;
+          }
+        } catch (_) {}
+        try {
+          let uid = localStorage.getItem(USER_ID_KEY);
+          if (!uid) {
+            uid = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+            localStorage.setItem(USER_ID_KEY, uid);
+          }
+          return uid;
+        } catch (_) {
+          return `u_${Math.random().toString(36).slice(2, 11)}`;
+        }
+      }
+
+      const userId = getOrCreateUserId();
+
+      function fmt(n) {
+        const val = Number(n) || 0;
+        const abs = Math.abs(val);
+        const sign = val < 0 ? '-' : '';
+        const trim = (s) => s.replace(/\.0+$|(\.\d*[1-9])0+$/, '$1');
+        if (abs >= 1e12) return sign + trim((abs / 1e12).toFixed(2)) + 'T';
+        if (abs >= 1e9) return sign + trim((abs / 1e9).toFixed(2)) + 'B';
+        if (abs >= 1e6) return sign + trim((abs / 1e6).toFixed(2)) + 'M';
+        if (abs >= 1e3) return sign + trim((abs / 1e3).toFixed(2)) + 'K';
+        return sign + Math.floor(abs).toLocaleString('ru-RU');
+      }
 
       const RARITY = {
         common: { label: 'Обычный', color: '#64748b', bg: '#1e293b' },
@@ -1085,6 +1165,37 @@
         { id: 'rare_lace', name: 'Кружевной пеньюар', cat: 'rare', price: 2500 },
         { id: 'rare_barista', name: 'Бариста в фартуке', cat: 'rare', price: 2200 }
       ];
+
+      function getDropletStyle(skinId) {
+        if (skinId.startsWith('ny_')) {
+          return { colors: ['#e0f2fe', '#7dd3fc', '#ffffff'], shape: 'diamond' };
+        }
+        if (skinId === 'leg_gold' || skinId === 'leg_crown') {
+          return { colors: ['#fef08a', '#eab308', '#fde047'], shape: 'diamond' };
+        }
+        if (skinId === 'leg_void') {
+          return { colors: ['#818cf8', '#c4b5fd', '#1e1b4b'], shape: 'star' };
+        }
+        if (skinId === 'leg_dragon' || skinId === 'epi_cyber' || skinId === 'epi_samurai') {
+          return { colors: ['#22d3ee', '#f97316', '#38bdf8'], shape: 'diamond' };
+        }
+        if (skinId === 'leg_crystal') {
+          return { colors: ['#e0f2fe', '#f472b6', '#818cf8'], shape: 'diamond' };
+        }
+        if (skinId === 'leg_sunset') {
+          return { colors: ['#fef08a', '#fb923c', '#f43f5e'], shape: 'circle' };
+        }
+        if (skinId === 'epi_succubus' || skinId === 'epi_vampire' || skinId === 'rare_velvet') {
+          return { colors: ['#f43f5e', '#9f1239', '#fecdd3'], shape: 'circle' };
+        }
+        if (skinId === 'epi_alchemist') {
+          return { colors: ['#4ade80', '#16a34a', '#fde047'], shape: 'circle' };
+        }
+        if (skinId === 'rare_latex') {
+          return { colors: ['#71717a', '#27272a', '#e4e4e7'], shape: 'diamond' };
+        }
+        return { colors: ['#f69854', '#ffe394'], shape: 'circle' };
+      }
 
       const HAND_WEAPONS = [
         { id: 'glove', name: 'Мультяшная перчатка', price: 0, stamp: 'glove' },
@@ -1136,19 +1247,17 @@
         { id: 'q5', title: 'Сделайте 3 000 шлепков', target: 3000, reward: 36000 }
       ];
 
-      const BOTS = [
-        { name: 'VelvetFox', score: 190000 },
-        { name: 'PeachBaron', score: 95000 },
-        { name: 'SlapMaster', score: 45000 },
-        { name: 'CryptoNora', score: 18000 },
-        { name: 'LaceRunner', score: 6500 }
+      const FALLBACK_BOTS = [
+        { userId: 'bot_1', nickname: 'VelvetFox', totalEarnedAllTime: 190000, rebirths: 3, totalTaps: 8200, isBot: true },
+        { userId: 'bot_2', nickname: 'PeachBaron', totalEarnedAllTime: 95000, rebirths: 2, totalTaps: 4100, isBot: true },
+        { userId: 'bot_3', nickname: 'SlapMaster', totalEarnedAllTime: 45000, rebirths: 1, totalTaps: 2300, isBot: true }
       ];
 
       function defaultState() {
         return {
           nickname: '',
           pk: 0,
-          totalEarnedPk: 0,
+          totalEarnedAllTime: 0,
           crypto: 0,
           rate: 1000,
           totalTaps: 0,
@@ -1158,6 +1267,7 @@
           theme: 'dark',
           levels: { tapPower: 1, autoRate: 0, energyCap: 0, energyRegen: 0, critChance: 0 },
           ownedSkins: ['com_peach'],
+          duplicateSkins: {},
           equippedSkin: 'com_peach',
           ownedHands: ['glove'],
           equippedHand: 'glove',
@@ -1174,9 +1284,13 @@
           const p = JSON.parse(raw);
           const s = defaultState();
           Object.assign(s, p);
-          s.totalEarnedPk = typeof p.totalEarnedPk === 'number' ? Math.max(p.totalEarnedPk, p.pk || 0) : (p.pk || 0);
+          const prevTotal = typeof p.totalEarnedAllTime === 'number'
+            ? p.totalEarnedAllTime
+            : (typeof p.totalEarnedPk === 'number' ? p.totalEarnedPk : 0);
+          s.totalEarnedAllTime = Math.max(prevTotal, p.pk || 0);
           s.levels = Object.assign(s.levels, p.levels || {});
           s.ownedSkins = Array.isArray(p.ownedSkins) && p.ownedSkins.length ? Array.from(new Set(p.ownedSkins)) : ['com_peach'];
+          s.duplicateSkins = p.duplicateSkins && typeof p.duplicateSkins === 'object' ? p.duplicateSkins : {};
           s.ownedHands = Array.isArray(p.ownedHands) && p.ownedHands.length ? Array.from(new Set(p.ownedHands)) : ['glove'];
           s.claimedQuests = Array.isArray(p.claimedQuests) ? p.claimedQuests : [];
           s.claimedGifts = Array.isArray(p.claimedGifts) ? p.claimedGifts : [];
@@ -1204,7 +1318,11 @@
         tab: 'tap',
         skinSub: 'peaches',
         skinFilter: 'all',
+        exSub: 'market',
         pointerId: null,
+        activeTouches: new Map(),
+        pinchBaseDist: 0,
+        pinchActive: false,
         downX: 0,
         downY: 0,
         downAt: 0,
@@ -1218,11 +1336,13 @@
         caseMult: 1,
         caseSpinning: false,
         pendingRewards: [],
-        cloudRows: []
+        cloudRows: [],
+        cloudLoaded: false,
+        lastPushAt: 0
       };
 
       const Eco = {
-        mult() { return 1 + game.rebirths * 0.5; },
+        mult() { return 1 + (game.rebirths || 0) * 0.5; },
         maxEnergy() { return 200 + (game.levels.energyCap || 0) * 50; },
         regen() { return 2.5 + (game.levels.energyRegen || 0) * 2; },
         tapPower() { return 1 + Math.max(0, (game.levels.tapPower || 1) - 1); },
@@ -1234,10 +1354,71 @@
         rebirthReq() { return Math.round(25000 * Math.pow(2.2, game.rebirths)); }
       };
 
-      function earnPk(amount) {
+      function buildLeaderboardPayload() {
+        return {
+          userId,
+          nickname: (game.nickname || 'Игрок').trim().slice(0, 24) || 'Игрок',
+          totalEarnedAllTime: Math.floor(game.totalEarnedAllTime || 0),
+          rebirths: Math.floor(game.rebirths || 0),
+          totalTaps: Math.floor(game.totalTaps || 0),
+          multiplier: Number(Eco.mult().toFixed(2)),
+          updatedAt: Date.now()
+        };
+      }
+
+      async function pushLeaderboard(force = false) {
+        if (!FIREBASE_DB_URL) return;
+        const now = Date.now();
+        if (!force && now - ui.lastPushAt < 1200) return;
+        ui.lastPushAt = now;
+        const base = FIREBASE_DB_URL.replace(/\/+$/, '');
+        const safeKey = encodeURIComponent(userId.replace(/[.#$[\]]/g, '_'));
+        const payload = buildLeaderboardPayload();
+        try {
+          await fetch(`${base}/leaderboard/${safeKey}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (_) {}
+      }
+
+      async function fetchLeaderboard() {
+        if (!FIREBASE_DB_URL) return;
+        const base = FIREBASE_DB_URL.replace(/\/+$/, '');
+        try {
+          const res = await fetch(`${base}/leaderboard.json`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            ui.cloudRows = Object.entries(data)
+              .filter(([, v]) => v && typeof v === 'object')
+              .map(([key, v]) => ({
+                userId: v.userId || key,
+                nickname: v.nickname || 'Игрок',
+                totalEarnedAllTime: Number(v.totalEarnedAllTime ?? v.score ?? 0),
+                rebirths: Number(v.rebirths || 0),
+                totalTaps: Number(v.totalTaps || 0),
+                multiplier: Number(v.multiplier || 1)
+              }));
+            ui.cloudLoaded = true;
+            if (ui.tab === 'stats') renderStats();
+          } else {
+            ui.cloudRows = [];
+            ui.cloudLoaded = true;
+            if (ui.tab === 'stats') renderStats();
+          }
+        } catch (_) {}
+      }
+
+      function earnPk(amount, syncNow = false) {
         if (amount <= 0) return;
         game.pk += amount;
-        game.totalEarnedPk = (game.totalEarnedPk || 0) + amount;
+        game.totalEarnedAllTime = (game.totalEarnedAllTime || 0) + amount;
+        if (syncNow) {
+          saveState();
+          pushLeaderboard(true);
+        }
       }
 
       let toastTimer = null;
@@ -1593,6 +1774,17 @@
           this.sx = 1 + stretch * (Math.abs(Math.cos(angle)) - 0.35);
           this.sy = 1 + stretch * (Math.abs(Math.sin(angle)) - 0.35);
         },
+        pinchStretch(ratio, dx, dy) {
+          const r = Math.max(0.65, Math.min(1.65, ratio));
+          const isHoriz = Math.abs(dx) >= Math.abs(dy);
+          if (isHoriz) {
+            this.sx = r;
+            this.sy = Math.max(0.65, Math.min(1.45, 1 / Math.sqrt(r)));
+          } else {
+            this.sy = r;
+            this.sx = Math.max(0.65, Math.min(1.45, 1 / Math.sqrt(r)));
+          }
+        },
         hitImpulse(side) { this.vx += side * 240; this.vy += 120; this.vsx += 1.8; this.vsy -= 1.7; },
         step(dt, holding) {
           if (holding) return;
@@ -1631,22 +1823,46 @@
         popupsLayer.appendChild(el); setTimeout(() => el.remove(), 740);
       }
 
+      function getCurrentQuest() {
+        for (let i = 0; i < QUESTS.length; i++) {
+          if (!game.claimedQuests.includes(QUESTS[i].id)) return QUESTS[i];
+        }
+        return QUESTS[QUESTS.length - 1];
+      }
+
+      function updateQuestBanner() {
+        const q = getCurrentQuest();
+        const cur = Math.min(game.totalTaps, q.target);
+        const pct = Math.min(100, (cur / q.target) * 100);
+        const allDone = game.claimedQuests.length >= QUESTS.length;
+        const canClaim = !game.claimedQuests.includes(q.id) && game.totalTaps >= q.target;
+        document.getElementById('questBannerTitle').textContent = allDone ? 'Все цели выполнены' : q.title;
+        document.getElementById('questBannerProgress').textContent = canClaim ? `Забрать +${fmt(q.reward)}` : `${fmt(cur)} / ${fmt(q.target)}`;
+        document.getElementById('questBannerBar').style.width = `${allDone ? 100 : pct}%`;
+      }
+
       function updateHUD() {
-        document.getElementById('hudPk').textContent = Math.floor(game.pk).toLocaleString('ru-RU');
+        document.getElementById('hudPk').textContent = fmt(game.pk);
         document.getElementById('hudCrypto').textContent = game.crypto.toFixed(4);
-        document.getElementById('hudPph').textContent = Math.floor(Eco.pph()).toLocaleString('ru-RU');
-        document.getElementById('hudMult').textContent = `x${Eco.mult().toFixed(2)}`;
+        document.getElementById('hudPph').textContent = fmt(Eco.pph());
         const maxE = Eco.maxEnergy();
-        document.getElementById('energyText').textContent = `${Math.floor(game.energy)} / ${maxE}`;
+        document.getElementById('energyText').textContent = `${fmt(game.energy)} / ${fmt(maxE)}`;
         document.getElementById('energyBar').style.width = `${Math.max(0, Math.min(100, (game.energy / maxE) * 100))}%`;
         const st = document.getElementById('energyStatus');
         st.textContent = game.energy >= ENERGY_COST ? 'Готов' : 'Нет энергии';
         st.style.color = game.energy >= ENERGY_COST ? 'var(--ok)' : 'var(--danger)';
         const upgPk = document.getElementById('upgPk');
-        if (upgPk) upgPk.textContent = Math.floor(game.pk).toLocaleString('ru-RU');
-        document.getElementById('exBuyRate').textContent = `${Eco.buyPrice().toLocaleString('ru-RU')} ПК`;
-        document.getElementById('exSellRate').textContent = `${Eco.sellPrice().toLocaleString('ru-RU')} ПК`;
+        if (upgPk) upgPk.textContent = fmt(game.pk);
+        document.getElementById('exBuyRate').textContent = `${fmt(Eco.buyPrice())} ПК`;
+        document.getElementById('exSellRate').textContent = `${fmt(Eco.sellPrice())} ПК`;
         document.getElementById('exCryptoBal').textContent = game.crypto.toFixed(4);
+        updateQuestBanner();
+        if (ui.tab === 'stats') {
+          document.getElementById('statTotalEarned').textContent = fmt(game.totalEarnedAllTime || 0);
+          document.getElementById('statRebirths').textContent = fmt(game.rebirths || 0);
+          document.getElementById('statTotalTaps').textContent = fmt(game.totalTaps || 0);
+          document.getElementById('statMultiplier').textContent = `x${Eco.mult().toFixed(2)}`;
+        }
       }
 
       function performSlap(x, y) {
@@ -1655,9 +1871,9 @@
         game.totalTaps += 1;
         const crit = Math.random() < Eco.crit();
         const gain = Eco.tapPower() * Eco.mult() * (crit ? 2 : 1);
-        earnPk(gain);
+        earnPk(gain, false);
         haptic('medium');
-        spawnPopup(x, y, `+${Math.round(gain)} ПК${crit ? ' крит' : ''}`);
+        spawnPopup(x, y, `+${fmt(gain)} ПК${crit ? ' крит' : ''}`);
         Sound.slap(crit ? 1.2 : 1.0);
         ui.slapSide *= -1; ui.slapAnim = 1; ui.slapX = x; ui.slapY = y;
         Physics.hitImpulse(ui.slapSide);
@@ -1665,25 +1881,64 @@
         const weapon = HAND_WEAPONS.find((w) => w.id === game.equippedHand) || HAND_WEAPONS[0];
         stamps.push({ lx: (x - rect.left) - Physics.cx, ly: (y - rect.top) - Physics.cy, angle: (Math.random() - 0.5) * 0.45, stamp: weapon.stamp, born: performance.now() / 1000 });
         if (stamps.length > 8) stamps.shift();
+        const dStyle = getDropletStyle(game.equippedSkin);
         for (let i = 0; i < 8; i++) {
           const a = Math.random() * Math.PI * 2; const sp = 85 + Math.random() * 185;
-          droplets.push({ x: x - rect.left, y: y - rect.top, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 95, r: 2.5 + Math.random() * 3.5, life: 0.65 + Math.random() * 0.35, color: i % 2 === 0 ? '#f69854' : '#ffe394' });
+          droplets.push({
+            x: x - rect.left,
+            y: y - rect.top,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 95,
+            r: 2.5 + Math.random() * 3.5,
+            life: 0.65 + Math.random() * 0.35,
+            color: dStyle.colors[i % dStyle.colors.length],
+            shape: dStyle.shape
+          });
         }
         updateHUD();
       }
 
       sceneCanvas.addEventListener('pointerdown', (e) => {
-        if (ui.tab !== 'tap' || ui.pointerId !== null) return;
-        ui.pointerId = e.pointerId; ui.downX = e.clientX; ui.downY = e.clientY; ui.downAt = performance.now(); ui.dragged = false;
+        if (ui.tab !== 'tap') return;
+        ui.activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try { sceneCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        if (ui.activeTouches.size === 2) {
+          const pts = Array.from(ui.activeTouches.values());
+          ui.pinchBaseDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          ui.pinchActive = true;
+          ui.dragged = true;
+          return;
+        }
+        if (ui.activeTouches.size === 1) {
+          ui.pointerId = e.pointerId; ui.downX = e.clientX; ui.downY = e.clientY; ui.downAt = performance.now(); ui.dragged = false;
+        }
       });
+
       sceneCanvas.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== ui.pointerId) return;
+        if (!ui.activeTouches.has(e.pointerId)) return;
+        ui.activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (ui.activeTouches.size >= 2) {
+          const pts = Array.from(ui.activeTouches.values());
+          const dx = pts[1].x - pts[0].x;
+          const dy = pts[1].y - pts[0].y;
+          const dist = Math.hypot(dx, dy);
+          if (ui.pinchBaseDist > 0) {
+            Physics.pinchStretch(dist / ui.pinchBaseDist, dx, dy);
+          }
+          return;
+        }
+        if (e.pointerId !== ui.pointerId || ui.pinchActive) return;
         const dx = e.clientX - ui.downX; const dy = e.clientY - ui.downY;
         if (Math.hypot(dx, dy) > 10) ui.dragged = true;
         if (ui.dragged) Physics.pull(dx * 0.55, dy * 0.55);
       });
+
       function endPointer(e) {
+        ui.activeTouches.delete(e.pointerId);
+        if (ui.activeTouches.size < 2 && ui.pinchActive) {
+          ui.pinchActive = false;
+          ui.pinchBaseDist = 0;
+        }
         if (e.pointerId !== ui.pointerId) return;
         const dt = performance.now() - ui.downAt; const rect = sceneCanvas.getBoundingClientRect();
         if (!ui.dragged && dt < 340 && Physics.hitTest(e.clientX - rect.left, e.clientY - rect.top)) performSlap(e.clientX, e.clientY);
@@ -1695,6 +1950,7 @@
       function switchTab(tab) {
         ui.tab = tab;
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+        document.getElementById('gearBtn').classList.toggle('active', tab === 'settings');
         document.getElementById('tapView').classList.toggle('hidden', tab !== 'tap');
         document.querySelectorAll('[id^="view-"]').forEach((v) => v.classList.add('hidden'));
         const view = document.getElementById(`view-${tab}`);
@@ -1702,26 +1958,25 @@
         if (tab === 'tap') resizeScene();
         if (tab === 'upgrades') renderUpgrades();
         if (tab === 'skins') renderSkinsSection();
-        if (tab === 'exchange') { syncCalcFromCrypto(); renderChart(); renderLogs(); }
-        if (tab === 'trade') populateGiftSkins();
+        if (tab === 'exchange') { renderExchangeSection(); }
         if (tab === 'cases') renderCasesGrid();
-        if (tab === 'quests') renderQuests();
-        if (tab === 'stats') { renderStats(); syncCloudLeaderboard(); }
+        if (tab === 'stats') { renderStats(); pushLeaderboard(true).then(fetchLeaderboard); }
         if (tab === 'settings') renderSettings();
         updateHUD();
       }
       document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('gearBtn').addEventListener('click', () => switchTab('settings'));
 
       function renderUpgrades() {
         const grid = document.getElementById('upgradesGrid');
         grid.innerHTML = UPGRADES.map((u) => {
           const lvl = game.levels[u.id] || 0; const cost = Eco.cost(u, lvl);
-          return `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:14px;font-weight:800;">${u.name} <span style="font-size:11px;color:var(--muted);">Ур. ${lvl}</span></div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${u.desc}</div></div><button type="button" data-upg="${u.id}" class="btn ${game.pk >= cost ? 'btn-accent' : ''} decor-btn" style="flex-shrink:0;">${cost.toLocaleString('ru-RU')} ПК</button></div>`;
+          return `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:14px;font-weight:800;">${u.name} <span style="font-size:11px;color:var(--muted);">Ур. ${lvl}</span></div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${u.desc}</div></div><button type="button" data-upg="${u.id}" class="btn ${game.pk >= cost ? 'btn-accent' : ''} decor-btn" style="flex-shrink:0;">${fmt(cost)} ПК</button></div>`;
         }).join('');
         grid.querySelectorAll('[data-upg]').forEach((b) => b.addEventListener('click', () => {
           const u = UPGRADES.find((x) => x.id === b.dataset.upg); const lvl = game.levels[u.id] || 0; const cost = Eco.cost(u, lvl);
           if (game.pk < cost) { toast('Недостаточно ПК'); return; }
-          game.pk -= cost; game.levels[u.id] = lvl + 1; renderUpgrades(); updateHUD(); saveState();
+          game.pk -= cost; game.levels[u.id] = lvl + 1; renderUpgrades(); updateHUD(); saveState(); pushLeaderboard(true);
         }));
       }
 
@@ -1734,12 +1989,12 @@
         const list = ui.skinFilter === 'all' ? PEACH_SKINS : PEACH_SKINS.filter((s) => s.cat === ui.skinFilter);
         grid.innerHTML = list.map((s) => {
           const owned = game.ownedSkins.includes(s.id); const eq = game.equippedSkin === s.id; const r = RARITY[s.cat] || RARITY.common;
-          return `<div class="card ${eq ? 'active-border' : ''}" style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;align-items:center;gap:10px;"><img src="${getSkinPreviewDataURL(s.id)}" alt="${s.name}" style="width:60px;height:60px;border-radius:8px;border:1px solid ${r.color};background:${r.bg};"/><div><div style="font-size:14px;font-weight:800;">${s.name}</div><div style="font-size:11px;color:${r.color};font-weight:700;">${r.label}</div></div></div>${owned ? `<button type="button" data-sequip="${s.id}" class="btn ${eq ? 'btn-accent' : ''} decor-btn">${eq ? 'Надет' : 'Надеть'}</button>` : `<button type="button" data-sbuy="${s.id}" class="btn ${game.pk >= s.price ? 'btn-ok' : ''} decor-btn">Купить за ${s.price.toLocaleString('ru-RU')} ПК</button>`}</div>`;
+          return `<div class="card ${eq ? 'active-border' : ''}" style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;align-items:center;gap:10px;"><img src="${getSkinPreviewDataURL(s.id)}" alt="${s.name}" style="width:60px;height:60px;border-radius:8px;border:1px solid ${r.color};background:${r.bg};"/><div><div style="font-size:14px;font-weight:800;">${s.name}</div><div style="font-size:11px;color:${r.color};font-weight:700;">${r.label}</div></div></div>${owned ? `<button type="button" data-sequip="${s.id}" class="btn ${eq ? 'btn-accent' : ''} decor-btn">${eq ? 'Надет' : 'Надеть'}</button>` : `<button type="button" data-sbuy="${s.id}" class="btn ${game.pk >= s.price ? 'btn-ok' : ''} decor-btn">Купить за ${fmt(s.price)} ПК</button>`}</div>`;
         }).join('');
         grid.querySelectorAll('[data-sequip]').forEach((b) => b.addEventListener('click', () => { game.equippedSkin = b.dataset.sequip; renderSkins(); saveState(); toast('Скин надет'); }));
         grid.querySelectorAll('[data-sbuy]').forEach((b) => b.addEventListener('click', () => {
           const s = PEACH_SKINS.find((x) => x.id === b.dataset.sbuy); if (!s || game.pk < s.price) { toast('Недостаточно ПК'); return; }
-          game.pk -= s.price; game.ownedSkins.push(s.id); game.equippedSkin = s.id; renderSkins(); updateHUD(); saveState(); toast(`Куплено: ${s.name}`);
+          game.pk -= s.price; game.ownedSkins.push(s.id); game.equippedSkin = s.id; renderSkins(); updateHUD(); saveState(); pushLeaderboard(true); toast(`Куплено: ${s.name}`);
         }));
       }
 
@@ -1747,26 +2002,26 @@
         const grid = document.getElementById('handsGrid');
         grid.innerHTML = HAND_WEAPONS.map((w) => {
           const owned = game.ownedHands.includes(w.id); const eq = game.equippedHand === w.id;
-          return `<div class="card ${eq ? 'active-border' : ''}" style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;align-items:center;gap:10px;"><canvas data-hprev="${w.id}" width="96" height="96" style="width:60px;height:60px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);"></canvas><div><div style="font-size:14px;font-weight:800;">${w.name}</div><div style="font-size:11px;color:var(--muted);">Уникальный след</div></div></div>${owned ? `<button type="button" data-heq="${w.id}" class="btn ${eq ? 'btn-accent' : ''} decor-btn">${eq ? 'Выбран' : 'Выбрать'}</button>` : `<button type="button" data-hbuy="${w.id}" class="btn ${game.pk >= w.price ? 'btn-ok' : ''} decor-btn">Купить за ${w.price.toLocaleString('ru-RU')} ПК</button>`}</div>`;
+          return `<div class="card ${eq ? 'active-border' : ''}" style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;align-items:center;gap:10px;"><canvas data-hprev="${w.id}" width="96" height="96" style="width:60px;height:60px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);"></canvas><div><div style="font-size:14px;font-weight:800;">${w.name}</div><div style="font-size:11px;color:var(--muted);">Уникальный след</div></div></div>${owned ? `<button type="button" data-heq="${w.id}" class="btn ${eq ? 'btn-accent' : ''} decor-btn">${eq ? 'Выбран' : 'Выбрать'}</button>` : `<button type="button" data-hbuy="${w.id}" class="btn ${game.pk >= w.price ? 'btn-ok' : ''} decor-btn">Купить за ${fmt(w.price)} ПК</button>`}</div>`;
         }).join('');
         grid.querySelectorAll('canvas[data-hprev]').forEach((c) => { const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 96, 96); ctx.save(); ctx.translate(48, 52); drawWeapon(ctx, c.dataset.hprev, 0.82, 1); ctx.restore(); });
         grid.querySelectorAll('[data-heq]').forEach((b) => b.addEventListener('click', () => { game.equippedHand = b.dataset.heq; renderHands(); saveState(); toast('Предмет выбран'); }));
         grid.querySelectorAll('[data-hbuy]').forEach((b) => b.addEventListener('click', () => {
           const w = HAND_WEAPONS.find((x) => x.id === b.dataset.hbuy); if (!w || game.pk < w.price) { toast('Недостаточно ПК'); return; }
-          game.pk -= w.price; game.ownedHands.push(w.id); game.equippedHand = w.id; renderHands(); updateHUD(); saveState(); toast(`Куплено: ${w.name}`);
+          game.pk -= w.price; game.ownedHands.push(w.id); game.equippedHand = w.id; renderHands(); updateHUD(); saveState(); pushLeaderboard(true); toast(`Куплено: ${w.name}`);
         }));
       }
 
       const casePreviews = [];
       function renderCasesGrid() {
         const grid = document.getElementById('casesGrid'); casePreviews.length = 0;
-        grid.innerHTML = CASES.map((box) => `<div class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;"><canvas data-cbox="${box.id}" width="260" height="150" class="case-breath" style="width:100%;height:132px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"></canvas><div><div style="font-size:15px;font-weight:800;">${box.name}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${box.desc}</div></div><button type="button" data-open-case="${box.id}" class="btn btn-accent decor-btn">Открыть кейс (${box.price.toLocaleString('ru-RU')} ПК)</button></div>`).join('');
+        grid.innerHTML = CASES.map((box) => `<div class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;"><canvas data-cbox="${box.id}" width="260" height="150" class="case-breath" style="width:100%;height:132px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"></canvas><div><div style="font-size:15px;font-weight:800;">${box.name}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${box.desc}</div></div><button type="button" data-open-case="${box.id}" class="btn btn-accent decor-btn">Открыть кейс (${fmt(box.price)} ПК)</button></div>`).join('');
         grid.querySelectorAll('canvas[data-cbox]').forEach((c) => casePreviews.push({ canvas: c, id: c.dataset.cbox }));
         grid.querySelectorAll('[data-open-case]').forEach((b) => b.addEventListener('click', () => openCaseModal(b.dataset.openCase)));
       }
 
       const caseModal = document.getElementById('caseModal'); const casePreviewCanvas = document.getElementById('casePreviewCanvas'); const casePreviewCtx = casePreviewCanvas.getContext('2d');
-      function updateCaseModalButton() { const box = CASES.find((c) => c.id === ui.caseId) || CASES[0]; document.getElementById('caseOpenBtn').textContent = `Открыть за ${(box.price * ui.caseMult).toLocaleString('ru-RU')} ПК`; }
+      function updateCaseModalButton() { const box = CASES.find((c) => c.id === ui.caseId) || CASES[0]; document.getElementById('caseOpenBtn').textContent = `Открыть за ${fmt(box.price * ui.caseMult)} ПК`; }
       function openCaseModal(caseId) {
         ui.caseId = caseId; ui.caseMult = 1; ui.caseSpinning = false; ui.pendingRewards = [];
         const box = CASES.find((c) => c.id === caseId) || CASES[0];
@@ -1786,7 +2041,7 @@
         if (ui.caseSpinning) return;
         const box = CASES.find((c) => c.id === ui.caseId) || CASES[0]; const total = box.price * ui.caseMult;
         if (game.pk < total) { toast('Недостаточно ПК'); return; }
-        game.pk -= total; updateHUD(); saveState();
+        game.pk -= total; updateHUD(); saveState(); pushLeaderboard(true);
         haptic('light');
         ui.caseSpinning = true; casePreviewCanvas.className = 'case-shake';
         setTimeout(() => {
@@ -1817,7 +2072,7 @@
               flash.style.opacity = '0.75'; setTimeout(() => { flash.style.opacity = '0'; }, 260);
               const ring = document.getElementById('shockwaveRing'); ring.classList.remove('fire'); void ring.offsetWidth; ring.classList.add('fire');
               for (let i = 0; i < 42; i++) confetti.push({ x: window.innerWidth * (0.3 + Math.random() * 0.4), y: window.innerHeight * 0.45, vx: (Math.random() - 0.5) * 460, vy: -140 - Math.random() * 280, c: ['#ef4444', '#eab308', '#38bdf8', '#22c55e', '#a855f7'][i % 5], life: 1.2 + Math.random() * 0.6 });
-              document.getElementById('caseRewardsGrid').innerHTML = ui.pendingRewards.map((s) => { const r = RARITY[s.cat] || RARITY.rare; const dup = game.ownedSkins.includes(s.id); return `<div class="card" style="text-align:center;border-color:${r.color};"><img src="${getSkinPreviewDataURL(s.id)}" style="width:54px;height:54px;"/><div style="font-size:12px;font-weight:800;">${s.name}</div><div style="font-size:10px;color:var(--muted);">${dup ? 'Дубликат (+1 500 ПК)' : 'Новый'}</div></div>`; }).join('');
+              document.getElementById('caseRewardsGrid').innerHTML = ui.pendingRewards.map((s) => { const r = RARITY[s.cat] || RARITY.rare; const dup = game.ownedSkins.includes(s.id); return `<div class="card" style="text-align:center;border-color:${r.color};"><img src="${getSkinPreviewDataURL(s.id)}" style="width:54px;height:54px;"/><div style="font-size:12px;font-weight:800;">${s.name}</div><div style="font-size:10px;color:var(--muted);">${dup ? 'Дубликат (на биржу)' : 'Новый'}</div></div>`; }).join('');
               document.getElementById('caseRewardsArea').style.display = 'block'; ui.caseSpinning = false;
             }
           }
@@ -1825,9 +2080,60 @@
         }, 440);
       });
       document.getElementById('caseClaimBtn').addEventListener('click', () => {
-        ui.pendingRewards.forEach((s) => { if (!game.ownedSkins.includes(s.id)) game.ownedSkins.push(s.id); else earnPk(1500); game.equippedSkin = s.id; });
+        ui.pendingRewards.forEach((s) => {
+          if (!game.ownedSkins.includes(s.id)) game.ownedSkins.push(s.id);
+          else game.duplicateSkins[s.id] = (game.duplicateSkins[s.id] || 0) + 1;
+          game.equippedSkin = s.id;
+        });
         saveState(); caseModal.classList.remove('open'); toast('Награды добавлены');
       });
+
+      document.querySelectorAll('.ex-sub').forEach((b) => b.addEventListener('click', () => {
+        ui.exSub = b.dataset.exSub;
+        document.querySelectorAll('.ex-sub').forEach((x) => x.classList.toggle('btn-accent', x.dataset.exSub === ui.exSub));
+        renderExchangeSection();
+      }));
+
+      function renderExchangeSection() {
+        document.getElementById('exMarketPanel').style.display = ui.exSub === 'market' ? 'flex' : 'none';
+        document.getElementById('exP2pPanel').style.display = ui.exSub === 'p2p' ? 'block' : 'none';
+        if (ui.exSub === 'market') {
+          syncCalcFromCrypto();
+          renderChart();
+          renderLogs();
+          renderDupes();
+        } else {
+          populateGiftSkins();
+        }
+      }
+
+      function renderDupes() {
+        const box = document.getElementById('dupesList');
+        const entries = Object.entries(game.duplicateSkins || {}).filter(([, count]) => count > 0);
+        if (!entries.length) {
+          box.innerHTML = '<div>Нет дубликатов.</div>';
+          return;
+        }
+        const sellMult = Eco.sellPrice() / 1000;
+        box.innerHTML = entries.map(([sid, count]) => {
+          const s = PEACH_SKINS.find((x) => x.id === sid);
+          if (!s) return '';
+          const price = Math.max(250, Math.round(s.price * 0.6 * sellMult));
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text);font-weight:700;">${s.name} x${count}</span><button type="button" data-sell-dupe="${sid}" class="btn btn-ok decor-btn" style="padding:5px 10px;">Продать за ${fmt(price)} ПК</button></div>`;
+        }).join('');
+        box.querySelectorAll('[data-sell-dupe]').forEach((b) => b.addEventListener('click', () => {
+          const sid = b.dataset.sellDupe;
+          const s = PEACH_SKINS.find((x) => x.id === sid);
+          if (!s || !game.duplicateSkins[sid]) return;
+          const price = Math.max(250, Math.round(s.price * 0.6 * (Eco.sellPrice() / 1000)));
+          game.duplicateSkins[sid] -= 1;
+          if (game.duplicateSkins[sid] <= 0) delete game.duplicateSkins[sid];
+          earnPk(price, true);
+          addLog(`Продажа дубликата ${s.name} за ${fmt(price)} ПК`);
+          renderDupes(); renderLogs(); updateHUD();
+          toast(`Продано за ${fmt(price)} ПК`);
+        }));
+      }
 
       const calcCryptoInput = document.getElementById('calcCryptoInput'); const calcPkInput = document.getElementById('calcPkInput'); const sellCryptoInput = document.getElementById('sellCryptoInput');
       function syncCalcFromCrypto() { calcPkInput.value = String(Math.round((Math.max(0, Number(calcCryptoInput.value) || 0)) * Eco.buyPrice())); }
@@ -1841,14 +2147,14 @@
         if (c <= 0 || game.pk < cost) { toast('Недостаточно ПК'); return; }
         game.pk -= cost; game.crypto += c; game.rate = Math.min(5000, game.rate * (1 + Math.min(0.05, c * 0.01)));
         ui.history.push(game.rate); if (ui.history.length > 64) ui.history.shift();
-        addLog(`Покупка ${c.toFixed(4)} за ${Math.round(cost).toLocaleString('ru-RU')} ПК`); updateHUD(); renderChart(); renderLogs(); saveState(); toast('Покупка выполнена');
+        addLog(`Покупка ${c.toFixed(4)} за ${fmt(cost)} ПК`); updateHUD(); renderChart(); renderLogs(); saveState(); pushLeaderboard(true); toast('Покупка выполнена');
       });
       document.querySelectorAll('[data-sell-pct]').forEach((b) => b.addEventListener('click', () => { sellCryptoInput.value = (game.crypto * Number(b.dataset.sellPct)).toFixed(4); }));
       document.getElementById('sellCryptoBtn').addEventListener('click', () => {
         const c = Math.max(0, Number(sellCryptoInput.value) || 0); if (c <= 0 || game.crypto < c) { toast('Недостаточно Криптокоинов'); return; }
-        const gain = c * Eco.sellPrice(); game.crypto -= c; earnPk(gain); game.rate = Math.max(250, game.rate * (1 - Math.min(0.05, c * 0.01)));
+        const gain = c * Eco.sellPrice(); game.crypto -= c; earnPk(gain, true); game.rate = Math.max(250, game.rate * (1 - Math.min(0.05, c * 0.01)));
         ui.history.push(game.rate); if (ui.history.length > 64) ui.history.shift();
-        addLog(`Продажа ${c.toFixed(4)} за ${Math.round(gain).toLocaleString('ru-RU')} ПК`); updateHUD(); renderChart(); renderLogs(); saveState(); toast('Продажа выполнена');
+        addLog(`Продажа ${c.toFixed(4)} за ${fmt(gain)} ПК`); updateHUD(); renderChart(); renderLogs(); toast('Продажа выполнена');
       });
 
       function renderChart() {
@@ -1858,14 +2164,13 @@
         const w = rect.width; const h = rect.height; const data = ui.history;
         const minV = Math.min(...data) * 0.98; const maxV = Math.max(...data) * 1.02; const span = Math.max(1, maxV - minV); const padL = 52; const plotW = w - padL - 12;
         ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted'); ctx.font = '10px sans-serif';
-        for (let i = 0; i <= 3; i++) { const y = 14 + ((h - 28) * i) / 3; const v = Math.round(maxV - (span * i) / 3); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - 12, y); ctx.stroke(); ctx.fillText(String(v), 6, y + 3); }
+        for (let i = 0; i <= 3; i++) { const y = 14 + ((h - 28) * i) / 3; const v = Math.round(maxV - (span * i) / 3); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - 12, y); ctx.stroke(); ctx.fillText(fmt(v), 6, y + 3); }
         ctx.strokeStyle = data[data.length - 1] >= data[data.length - 2] ? '#299b5f' : '#d1434e'; ctx.lineWidth = 2.4; ctx.beginPath();
         data.forEach((v, i) => { const x = padL + (i / Math.max(1, data.length - 1)) * plotW; const y = h - 14 - ((v - minV) / span) * (h - 28); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
       }
-      setInterval(() => { game.rate = Math.max(250, Math.min(4800, game.rate * (1 + (Math.random() - 0.49) * 0.035))); ui.history.push(game.rate); if (ui.history.length > 64) ui.history.shift(); if (ui.tab === 'exchange') { updateHUD(); renderChart(); } }, 1600);
+      setInterval(() => { game.rate = Math.max(250, Math.min(4800, game.rate * (1 + (Math.random() - 0.49) * 0.035))); ui.history.push(game.rate); if (ui.history.length > 64) ui.history.shift(); if (ui.tab === 'exchange' && ui.exSub === 'market') { updateHUD(); renderChart(); renderDupes(); } }, 1600);
 
-      document.getElementById('promoApplyBtn').addEventListener('click', () => { if (document.getElementById('promoInput').value.trim().toLowerCase() === SECRET_CODE) { earnPk(10000); updateHUD(); saveState(); toast('Начислено +10 000 ПК'); } else toast('Неверный код'); });
       function populateGiftSkins() { const sel = document.getElementById('giftSkinSelect'); const list = PEACH_SKINS.filter((s) => s.id !== 'com_peach' && game.ownedSkins.includes(s.id)); sel.innerHTML = '<option value="">Только ПК</option>' + list.map((s) => `<option value="${s.id}">${s.name}</option>`).join(''); }
       document.getElementById('createGiftBtn').addEventListener('click', () => {
         const pk = Math.max(0, Math.floor(Number(document.getElementById('giftPkInput').value) || 0)); const skin = document.getElementById('giftSkinSelect').value || null;
@@ -1874,50 +2179,113 @@
         const payload = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, pk, skin };
         const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         document.getElementById('giftOutInput').value = `${location.origin}${location.pathname}#gift=${b64}`;
-        document.getElementById('giftOutBox').style.display = 'flex'; populateGiftSkins(); updateHUD(); saveState(); toast('Ссылка создана');
+        document.getElementById('giftOutBox').style.display = 'flex'; populateGiftSkins(); updateHUD(); saveState(); pushLeaderboard(true); toast('Ссылка создана');
       });
       document.getElementById('copyGiftBtn').addEventListener('click', () => { const inp = document.getElementById('giftOutInput'); inp.select(); try { document.execCommand('copy'); toast('Скопировано'); } catch (_) {} });
       document.getElementById('claimGiftBtn').addEventListener('click', () => {
+        const inputVal = document.getElementById('claimGiftInput').value.trim();
+        if (inputVal.toLowerCase() === SECRET_CODE) {
+          earnPk(10000, true);
+          document.getElementById('claimGiftInput').value = '';
+          updateHUD();
+          toast('Начислено +10K ПК');
+          return;
+        }
         try {
-          const raw = document.getElementById('claimGiftInput').value.trim().replace(/^.*#gift=/, '');
+          const raw = inputVal.replace(/^.*#gift=/, '');
           const p = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
           if (!p || !p.id || game.claimedGifts.includes(p.id)) { toast('Уже использовано'); return; }
-          game.claimedGifts.push(p.id); if (p.pk > 0) earnPk(Number(p.pk)); if (p.skin && !game.ownedSkins.includes(p.skin)) game.ownedSkins.push(p.skin);
-          populateGiftSkins(); updateHUD(); saveState(); toast('Подарок забран');
+          game.claimedGifts.push(p.id); if (p.pk > 0) earnPk(Number(p.pk), false); if (p.skin && !game.ownedSkins.includes(p.skin)) game.ownedSkins.push(p.skin);
+          document.getElementById('claimGiftInput').value = '';
+          populateGiftSkins(); updateHUD(); saveState(); pushLeaderboard(true); toast('Подарок забран');
         } catch (_) { toast('Неверная ссылка'); }
       });
 
-      function renderQuests() {
-        const list = document.getElementById('questsList');
+      function renderQuestsModal() {
+        const list = document.getElementById('questsModalList');
         list.innerHTML = QUESTS.map((q) => {
           const done = game.totalTaps >= q.target; const claimed = game.claimedQuests.includes(q.id);
-          return `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:14px;font-weight:800;">${q.title}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${Math.min(game.totalTaps, q.target)} / ${q.target} • Награда: ${q.reward.toLocaleString('ru-RU')} ПК</div></div><button type="button" data-q="${q.id}" class="btn ${claimed ? '' : done ? 'btn-ok' : ''} decor-btn" ${claimed || !done ? 'disabled' : ''}>${claimed ? 'Получено' : done ? 'Забрать награду' : 'В процессе'}</button></div>`;
+          const cur = Math.min(game.totalTaps, q.target);
+          const pct = Math.min(100, (cur / q.target) * 100);
+          return `<div class="card" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:14px;font-weight:800;">${q.title}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">${fmt(cur)} / ${fmt(q.target)} • Награда: ${fmt(q.reward)} ПК</div>
+              </div>
+              <button type="button" data-q="${q.id}" class="btn ${claimed ? '' : done ? 'btn-ok' : ''} decor-btn" ${claimed || !done ? 'disabled' : ''}>${claimed ? 'Получено' : done ? 'Забрать награду' : 'В процессе'}</button>
+            </div>
+            <div class="bar-track"><div class="bar-fill ok" style="width:${pct}%;"></div></div>
+          </div>`;
         }).join('');
-        list.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { const q = QUESTS.find((x) => x.id === b.dataset.q); if (!q || game.totalTaps < q.target || game.claimedQuests.includes(q.id)) return; game.claimedQuests.push(q.id); earnPk(q.reward); renderQuests(); updateHUD(); saveState(); toast(`+${q.reward} ПК`); }));
+        list.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+          const q = QUESTS.find((x) => x.id === b.dataset.q);
+          if (!q || game.totalTaps < q.target || game.claimedQuests.includes(q.id)) return;
+          game.claimedQuests.push(q.id); earnPk(q.reward, true); renderQuestsModal(); updateHUD(); toast(`+${fmt(q.reward)} ПК`);
+        }));
       }
 
-      function playerScore() { return Math.floor(game.pk + game.crypto * Eco.sellPrice() + game.totalTaps * 15 + game.rebirths * 25000); }
+      document.getElementById('questBanner').addEventListener('click', () => {
+        renderQuestsModal();
+        document.getElementById('questsModal').classList.add('open');
+      });
+      document.getElementById('questsCloseBtn').addEventListener('click', () => {
+        document.getElementById('questsModal').classList.remove('open');
+      });
+
       function renderStats() {
-        document.getElementById('statTotalEarned').textContent = Math.floor(game.totalEarnedPk || 0).toLocaleString('ru-RU');
-        document.getElementById('statRebirths').textContent = String(game.rebirths || 0);
-        document.getElementById('statTotalTaps').textContent = Math.floor(game.totalTaps || 0).toLocaleString('ru-RU');
+        document.getElementById('statTotalEarned').textContent = fmt(game.totalEarnedAllTime || 0);
+        document.getElementById('statRebirths').textContent = fmt(game.rebirths || 0);
+        document.getElementById('statTotalTaps').textContent = fmt(game.totalTaps || 0);
         document.getElementById('statMultiplier').textContent = `x${Eco.mult().toFixed(2)}`;
         document.getElementById('rebirthCurrent').textContent = `x${Eco.mult().toFixed(2)}`;
-        document.getElementById('rebirthReq').textContent = `${Eco.rebirthReq().toLocaleString('ru-RU')} ПК`;
-        const modeEl = document.getElementById('leaderboardModeText'); const selfRow = { name: game.nickname || 'Игрок', score: playerScore(), self: true };
-        const rows = (FIREBASE_DB_URL && ui.cloudRows.length ? [...ui.cloudRows.filter((r) => r.name !== selfRow.name), selfRow] : [...BOTS, selfRow]).sort((a, b) => b.score - a.score);
-        modeEl.textContent = FIREBASE_DB_URL ? 'Онлайн-рейтинг (Firebase).' : 'Локальный рейтинг (укажите FIREBASE_DB_URL для онлайна).';
-        document.getElementById('leaderboardList').innerHTML = rows.slice(0, 15).map((r, i) => `<div class="card ${r.self ? 'active-border' : ''}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;font-size:13px;"><span style="font-weight:${r.self ? '800' : '600'};">#${i + 1} ${r.name}</span><span class="tabular" style="font-weight:800;">${Number(r.score).toLocaleString('ru-RU')}</span></div>`).join('');
-      }
-      async function syncCloudLeaderboard() {
-        if (!FIREBASE_DB_URL || !game.nickname) return; const base = FIREBASE_DB_URL.replace(/\/+$/, ''); const key = encodeURIComponent(game.nickname.replace(/[.#$[\]]/g, '_'));
-        try { await fetch(`${base}/leaderboard/${key}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: game.nickname, score: playerScore(), updatedAt: Date.now() }) }); const data = await (await fetch(`${base}/leaderboard.json`)).json(); if (data && typeof data === 'object') { ui.cloudRows = Object.values(data).filter((x) => x && typeof x.score === 'number'); if (ui.tab === 'stats') renderStats(); } } catch (_) {}
+        document.getElementById('rebirthReq').textContent = `${fmt(Eco.rebirthReq())} ПК`;
+
+        const modeEl = document.getElementById('leaderboardModeText');
+        const selfRow = {
+          userId,
+          nickname: (game.nickname || 'Игрок').trim() || 'Игрок',
+          totalEarnedAllTime: Math.floor(game.totalEarnedAllTime || 0),
+          rebirths: Math.floor(game.rebirths || 0),
+          totalTaps: Math.floor(game.totalTaps || 0),
+          self: true
+        };
+
+        let rows = [];
+        if (ui.cloudRows.length > 0) {
+          const filtered = ui.cloudRows.filter((r) => r.userId !== userId);
+          rows = [...filtered, selfRow];
+          modeEl.textContent = 'Онлайн-рейтинг (Firebase Realtime Database).';
+        } else if (ui.cloudLoaded) {
+          rows = [selfRow];
+          modeEl.textContent = 'Онлайн-рейтинг (Firebase) — вы первый игрок.';
+        } else {
+          rows = [...FALLBACK_BOTS, selfRow];
+          modeEl.textContent = 'Загрузка рейтинга Firebase...';
+        }
+
+        rows.sort((a, b) => (b.totalEarnedAllTime || 0) - (a.totalEarnedAllTime || 0));
+
+        document.getElementById('leaderboardList').innerHTML = rows.slice(0, 25).map((r, i) => {
+          const meta = `Rebirth: ${r.rebirths || 0} • Тапов: ${fmt(r.totalTaps || 0)}`;
+          return `<div class="card ${r.self ? 'active-border' : ''}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;font-size:13px;">
+            <div style="min-width:0;">
+              <div style="font-weight:${r.self ? '800' : '600'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${i + 1} ${r.nickname} ${r.self ? '(Вы)' : ''}</div>
+              <div style="font-size:11px;color:var(--muted);">${meta}</div>
+            </div>
+            <span class="tabular" style="font-weight:800;color:var(--ok);flex-shrink:0;">${fmt(r.totalEarnedAllTime || 0)} ПК</span>
+          </div>`;
+        }).join('');
       }
 
       document.getElementById('rebirthBtn').addEventListener('click', () => {
         const req = Eco.rebirthReq(); if (game.pk < req) { toast('Недостаточно ПК'); return; }
-        game.rebirths += 1; game.pk = 0; game.levels = { tapPower: 1, autoRate: 0, energyCap: 0, energyRegen: 0, critChance: 0 }; game.energy = Eco.maxEnergy();
-        renderStats(); updateHUD(); saveState(); toast(`Rebirth: x${Eco.mult().toFixed(2)}`);
+        game.rebirths += 1;
+        game.pk = 0;
+        game.levels = { tapPower: 1, autoRate: 0, energyCap: 0, energyRegen: 0, critChance: 0 };
+        game.energy = Eco.maxEnergy();
+        renderStats(); updateHUD(); saveState(); pushLeaderboard(true);
+        toast(`Rebirth: x${Eco.mult().toFixed(2)}`);
       });
 
       function applyTheme(t) { game.theme = t; document.documentElement.dataset.theme = t; document.querySelectorAll('.theme-btn').forEach((b) => b.classList.toggle('btn-accent', b.dataset.themeVal === t)); saveState(); }
@@ -1926,8 +2294,18 @@
       volSlider.addEventListener('input', () => { game.volume = Number(volSlider.value) / 100; document.getElementById('volLabel').textContent = `${volSlider.value}%`; saveState(); });
       function renderSettings() { volSlider.value = String(Math.round(game.volume * 100)); document.getElementById('volLabel').textContent = `${volSlider.value}%`; document.getElementById('statNick').textContent = game.nickname || 'Игрок'; document.getElementById('statSkins').textContent = `${game.ownedSkins.length} / ${PEACH_SKINS.length}`; }
       document.getElementById('changeNickBtn').addEventListener('click', () => { document.getElementById('nickInput').value = game.nickname || ''; document.getElementById('nickModal').classList.add('open'); });
-      document.getElementById('hardResetBtn').addEventListener('click', () => { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} Object.assign(game, defaultState()); applyTheme('dark'); renderSettings(); updateHUD(); toast('Сохранение сброшено'); });
-      document.getElementById('nickSaveBtn').addEventListener('click', () => { game.nickname = document.getElementById('nickInput').value.trim().slice(0, 18) || 'Игрок'; document.getElementById('nickModal').classList.remove('open'); saveState(); renderSettings(); syncCloudLeaderboard(); toast(`Привет, ${game.nickname}`); });
+      document.getElementById('hardResetBtn').addEventListener('click', () => {
+        const keptEarned = game.totalEarnedAllTime || 0;
+        const keptRebirths = game.rebirths || 0;
+        const keptTaps = game.totalTaps || 0;
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        Object.assign(game, defaultState());
+        game.totalEarnedAllTime = keptEarned;
+        game.rebirths = keptRebirths;
+        game.totalTaps = keptTaps;
+        applyTheme('dark'); renderSettings(); updateHUD(); saveState(); pushLeaderboard(true); toast('Сохранение сброшено');
+      });
+      document.getElementById('nickSaveBtn').addEventListener('click', () => { game.nickname = document.getElementById('nickInput').value.trim().slice(0, 18) || 'Игрок'; document.getElementById('nickModal').classList.remove('open'); saveState(); renderSettings(); pushLeaderboard(true).then(fetchLeaderboard); toast(`Привет, ${game.nickname}`); });
 
       const snowFlakes = Array.from({ length: 42 }, () => ({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 3, s: 0.04 + Math.random() * 0.06 }));
       function drawDecor(dt) {
@@ -1938,17 +2316,18 @@
       }
 
       function resizeScene() { const rect = sceneCanvas.getBoundingClientRect(); if (!rect.width || !rect.height) return; const dpr = Math.min(2, window.devicePixelRatio || 1); sceneCanvas.width = Math.floor(rect.width * dpr); sceneCanvas.height = Math.floor(rect.height * dpr); sCtx.setTransform(dpr, 0, 0, dpr, 0, 0); Physics.resize(rect.width, rect.height); }
-      window.addEventListener('resize', () => { resizeScene(); if (ui.tab === 'exchange') renderChart(); });
+      window.addEventListener('resize', () => { resizeScene(); if (ui.tab === 'exchange' && ui.exSub === 'market') renderChart(); });
 
       applyTheme(game.theme || 'dark'); resizeScene(); updateHUD();
+      pushLeaderboard(true).then(fetchLeaderboard);
       if (!game.nickname && !isTelegram) document.getElementById('nickModal').classList.add('open');
 
       let last = performance.now(); let hudAcc = 0;
       function loop(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
         game.energy = Math.min(Eco.maxEnergy(), game.energy + Eco.regen() * dt);
-        const pph = Eco.pph(); if (pph > 0) earnPk((pph / 3600) * dt);
-        Physics.step(dt, ui.pointerId !== null && ui.dragged);
+        const pph = Eco.pph(); if (pph > 0) earnPk((pph / 3600) * dt, false);
+        Physics.step(dt, ui.pinchActive || (ui.pointerId !== null && ui.dragged));
 
         if (ui.tab === 'tap') {
           const rect = sceneCanvas.getBoundingClientRect(); sCtx.clearRect(0, 0, rect.width, rect.height);
@@ -1958,7 +2337,27 @@
           const contour = buildPeachContour(0, 0, Physics.rx, Physics.ry); sCtx.save(); sCtx.clip(contour); const nowSec = now / 1000;
           for (let i = stamps.length - 1; i >= 0; i--) { const st = stamps[i]; const age = nowSec - st.born; if (age > 1.5) { stamps.splice(i, 1); continue; } sCtx.save(); sCtx.translate(st.lx, st.ly); sCtx.rotate(st.angle); drawStamp(sCtx, st.stamp, (1 - age / 1.5) * 0.72); sCtx.restore(); }
           sCtx.restore(); sCtx.restore();
-          for (let i = droplets.length - 1; i >= 0; i--) { const d = droplets[i]; d.vy += 520 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; if (d.life <= 0) { droplets.splice(i, 1); continue; } sCtx.fillStyle = d.color; sCtx.globalAlpha = Math.min(1, d.life); sCtx.beginPath(); sCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2); sCtx.fill(); sCtx.globalAlpha = 1; }
+          for (let i = droplets.length - 1; i >= 0; i--) {
+            const d = droplets[i]; d.vy += 520 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
+            if (d.life <= 0) { droplets.splice(i, 1); continue; }
+            sCtx.fillStyle = d.color; sCtx.globalAlpha = Math.min(1, d.life);
+            if (d.shape === 'diamond') {
+              sCtx.save(); sCtx.translate(d.x, d.y); sCtx.rotate(Math.PI / 4);
+              sCtx.fillRect(-d.r, -d.r, d.r * 2, d.r * 2);
+              sCtx.restore();
+            } else if (d.shape === 'star') {
+              sCtx.beginPath();
+              for (let k = 0; k < 4; k++) {
+                const ang = (k * Math.PI) / 2;
+                sCtx.lineTo(d.x + Math.cos(ang) * d.r * 1.4, d.y + Math.sin(ang) * d.r * 1.4);
+                sCtx.lineTo(d.x + Math.cos(ang + Math.PI / 4) * d.r * 0.5, d.y + Math.sin(ang + Math.PI / 4) * d.r * 0.5);
+              }
+              sCtx.closePath(); sCtx.fill();
+            } else {
+              sCtx.beginPath(); sCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2); sCtx.fill();
+            }
+            sCtx.globalAlpha = 1;
+          }
           if (ui.slapAnim > 0.02) { const p = 1 - ui.slapAnim; const hx = (ui.slapX - rect.left) + ui.slapSide * (1 - p) * 120; const hy = (ui.slapY - rect.top) + (1 - p) * -55; sCtx.save(); sCtx.translate(hx, hy); sCtx.rotate(ui.slapSide * (-0.32 + p * 0.28)); drawWeapon(sCtx, game.equippedHand, 1.05, Math.min(1, ui.slapAnim * 1.4)); sCtx.restore(); ui.slapAnim *= 0.84; }
         }
 
@@ -1968,7 +2367,7 @@
         drawDecor(dt);
 
         hudAcc += dt; if (hudAcc >= 0.25) { hudAcc = 0; updateHUD(); }
-        if (Math.floor(now / 5000) !== Math.floor((now - dt * 1000) / 5000)) { saveState(); syncCloudLeaderboard(); }
+        if (Math.floor(now / 5000) !== Math.floor((now - dt * 1000) / 5000)) { saveState(); pushLeaderboard(true); }
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
