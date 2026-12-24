@@ -63,7 +63,7 @@
 
           <div class="compact-bar">
             <div class="bar-head">
-              <span><strong>Энергия:</strong> <span id="energyText" class="tabular">200 / 200</span> (-2 за удар)</span>
+              <span><strong>Энергия:</strong> <span id="energyText" class="tabular">200 / 200</span> (-5 за удар)</span>
               <span id="energyStatus" style="font-weight:700;">Готов</span>
             </div>
             <div class="bar-track">
@@ -76,10 +76,7 @@
       <section id="view-upgrades" class="scroll-view hidden">
         <div class="container">
           <div class="section-head">
-            <div>
-              <h1 class="section-title">Прокачка</h1>
-              <p class="section-sub">Расход энергии фиксирован: 2 за удар. Офлайн-доход копится до 8 часов.</p>
-            </div>
+            <h1 class="section-title">Прокачка</h1>
             <div class="card" style="padding:6px 12px; font-size:13px; font-weight:700;"><span id="upgPk" class="tabular">0</span> ПК</div>
           </div>
           <div id="upgradesGrid" class="grid-2"></div>
@@ -89,10 +86,7 @@
       <section id="view-skins" class="scroll-view hidden">
         <div class="container">
           <div class="section-head">
-            <div>
-              <h1 class="section-title">Скины</h1>
-              <p class="section-sub">Коллекция персиков и предметов для удара.</p>
-            </div>
+            <h1 class="section-title">Скины</h1>
             <div style="display:flex; gap:6px;">
               <button type="button" data-skin-sub="peaches" class="btn btn-accent skin-sub decor-btn">Персики</button>
               <button type="button" data-skin-sub="hands" class="btn skin-sub decor-btn">Руки</button>
@@ -120,10 +114,7 @@
       <section id="view-exchange" class="scroll-view hidden">
         <div class="container" style="display:flex; flex-direction:column; gap:12px;">
           <div class="section-head" style="margin-bottom:0;">
-            <div>
-              <h1 class="section-title">Биржа</h1>
-              <p class="section-sub">Единый курс в Firebase, дубликаты и P2P-трейды по нику.</p>
-            </div>
+            <h1 class="section-title">Биржа</h1>
             <div style="display:flex; gap:6px;">
               <button type="button" data-ex-sub="market" class="btn btn-accent ex-sub decor-btn">Курс и обмен</button>
               <button type="button" data-ex-sub="p2p" class="btn ex-sub decor-btn">Трейд</button>
@@ -195,24 +186,11 @@
 
           <div id="exP2pPanel" style="display:none; max-width:860px; width:100%; margin:0 auto;">
             <div class="card" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
-              <h2 class="section-title" style="font-size:15px;">Отправка трейда по нику / @username</h2>
-              <p class="section-sub">Монеты и скины списываются сразу и доставляются получателю через Firebase (/trades/).</p>
-              <div class="grid-3">
-                <div>
-                  <label class="hud-label" style="display:block; margin-bottom:4px;">Получатель (@username или ник)</label>
-                  <input id="tradeRecipientInput" type="text" maxlength="24" placeholder="@username или ник" list="leaderboardUsersList" class="input" />
-                  <datalist id="leaderboardUsersList"></datalist>
-                </div>
-                <div>
-                  <label class="hud-label" style="display:block; margin-bottom:4px;">Сумма ПК</label>
-                  <input id="tradePkInput" type="number" min="0" step="1" value="0" class="input" />
-                </div>
-                <div>
-                  <label class="hud-label" style="display:block; margin-bottom:4px;">Скин персика</label>
-                  <select id="tradeSkinSelect" class="select"></select>
-                </div>
+              <h2 class="section-title" style="font-size:15px;">Запрос на трейд</h2>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <input id="tradeRecipientInput" type="text" maxlength="24" placeholder="@username или ник" class="input" style="flex:1; min-width:200px;" />
+                <button id="sendTradeBtn" type="button" class="btn btn-accent decor-btn">Отправить трейд</button>
               </div>
-              <button id="sendTradeBtn" type="button" class="btn btn-accent decor-btn">Отправить трейд</button>
             </div>
 
             <div class="card" style="display:flex; flex-direction:column; gap:10px;">
@@ -232,10 +210,7 @@
       <section id="view-cases" class="scroll-view hidden">
         <div class="container">
           <div class="section-head">
-            <div>
-              <h1 class="section-title">Кейсы</h1>
-              <p class="section-sub">Мульти-открытие x1, x2 и x3 с рулеткой. Скины и крупные суммы ПК.</p>
-            </div>
+            <h1 class="section-title">Кейсы</h1>
           </div>
           <div id="casesGrid" class="grid-3"></div>
         </div>
@@ -244,10 +219,7 @@
       <section id="view-stats" class="scroll-view hidden">
         <div class="container" style="max-width:860px; display:flex; flex-direction:column; gap:12px;">
           <div class="section-head">
-            <div>
-              <h1 class="section-title">Статистика и рейтинг</h1>
-              <p id="leaderboardModeText" class="section-sub">Онлайн-рейтинг (Firebase).</p>
-            </div>
+            <h1 class="section-title">Статистика</h1>
           </div>
 
           <div class="stats-grid-4">
@@ -292,17 +264,22 @@
             <button id="rebirthBtn" type="button" class="btn btn-accent decor-btn" style="width:100%;">Переродиться</button>
           </div>
 
+          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:14px; font-weight:800;">Достижения</div>
+            <div id="achievementsList" class="grid-2"></div>
+          </div>
+
           <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="font-size:14px; font-weight:800;">Таблица лидеров (по общему заработку ПК)</div>
+            <div style="font-size:14px; font-weight:800;">Таблица лидеров</div>
             <div id="leaderboardList" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         </div>
       </section>
 
       <section id="view-settings" class="scroll-view hidden">
-        <div class="container" style="max-width:700px; display:flex; flex-direction:column; gap:12px;">
+        <div class="container" style="max-width:760px; display:flex; flex-direction:column; gap:12px;">
           <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-            <h1 class="section-title" style="font-size:15px;">Темы</h1>
+            <h1 id="settingsTitle" class="section-title" style="font-size:16px; cursor:pointer;">Настройки</h1>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px;">
               <button type="button" data-theme-val="light" class="btn theme-btn decor-btn">Белая</button>
               <button type="button" data-theme-val="dark" class="btn theme-btn decor-btn">Тёмная</button>
@@ -329,18 +306,120 @@
               <button id="hardResetBtn" type="button" class="btn btn-danger decor-btn">Сбросить настройки / прогресс</button>
             </div>
           </div>
+
+          <div id="adminPanel" class="card" style="display:none; flex-direction:column; gap:12px; border-color:var(--warn);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="font-size:15px; font-weight:800; color:var(--warn);">Админ-панель</div>
+              <button id="adminCloseBtn" type="button" class="btn decor-btn">Скрыть</button>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label class="hud-label" style="display:block; margin-bottom:4px;">ПК (+/-)</label>
+                <input id="adminPkInput" type="number" step="1000" value="100000" class="input" />
+              </div>
+              <div>
+                <label class="hud-label" style="display:block; margin-bottom:4px;">Криптокоины (+/-)</label>
+                <input id="adminCryptoInput" type="number" step="1" value="10" class="input" />
+              </div>
+              <div>
+                <label class="hud-label" style="display:block; margin-bottom:4px;">Скин персика</label>
+                <select id="adminSkinSelect" class="select"></select>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button id="adminApplyBalBtn" type="button" class="btn btn-ok decor-btn">Применить баланс себе</button>
+              <button id="adminGrantSkinBtn" type="button" class="btn btn-accent decor-btn">Выдать скин себе</button>
+              <button id="adminGrantAllSkinsBtn" type="button" class="btn decor-btn">Выдать все скины</button>
+            </div>
+
+            <div style="font-size:13px; font-weight:800; margin-top:4px;">Игроки в Firebase (/leaderboard/)</div>
+            <div id="adminPlayersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
         </div>
       </section>
     </main>
   </div>
 
+  <div id="tradeInviteBanner" class="trade-invite-banner">
+    <div style="font-size:13px; font-weight:800;" id="tradeInviteText">Входящий запрос на трейд</div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button id="tradeInviteAcceptBtn" type="button" class="btn btn-ok decor-btn" style="flex:1;">Принять</button>
+      <button id="tradeInviteDeclineBtn" type="button" class="btn btn-danger decor-btn" style="flex:1;">Отклонить</button>
+    </div>
+  </div>
+
+  <div id="tradeLiveModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:740px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+        <div>
+          <h2 class="section-title">Обмен</h2>
+          <div id="tradeLiveSub" class="section-sub">Живой P2P-трейд</div>
+        </div>
+        <button id="tradeLiveCancelBtn" type="button" class="btn btn-danger decor-btn">Отклонить</button>
+      </div>
+
+      <div class="trade-columns">
+        <div id="tradeLeftPane" class="trade-pane">
+          <div class="trade-pane-head">
+            <span id="tradeLeftTitle" style="font-weight:800;">Игрок 1</span>
+            <span id="tradeLeftReady" class="trade-ready-badge"></span>
+          </div>
+          <div class="trade-pk-box">
+            <span class="hud-label">ПК</span>
+            <input id="tradeLeftPkInput" type="number" min="0" step="1" value="0" class="input" />
+          </div>
+          <div id="tradeLeftSkinsGrid" class="trade-skins-grid"></div>
+          <button id="tradeLeftAddSkinBtn" type="button" class="btn decor-btn trade-add-btn">+</button>
+        </div>
+
+        <div id="tradeRightPane" class="trade-pane">
+          <div class="trade-pane-head">
+            <span id="tradeRightTitle" style="font-weight:800;">Игрок 2</span>
+            <span id="tradeRightReady" class="trade-ready-badge"></span>
+          </div>
+          <div class="trade-pk-box">
+            <span class="hud-label">ПК</span>
+            <div id="tradeRightPkVal" class="tabular" style="font-size:15px; font-weight:800;">0</div>
+          </div>
+          <div id="tradeRightSkinsGrid" class="trade-skins-grid"></div>
+        </div>
+      </div>
+
+      <div id="tradeCountdownBox" class="trade-countdown" style="display:none;">3</div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="tradeReadyBtn" type="button" class="btn btn-ok decor-btn" style="flex:1; padding:11px;">Готово</button>
+        <button id="tradeConfirmBtn" type="button" class="btn btn-accent decor-btn" style="flex:1; padding:11px; display:none;">Подтвердить обмен</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tradeSkinPickerModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:460px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <h2 class="section-title">Выберите скин</h2>
+        <button id="tradeSkinPickerCloseBtn" type="button" class="btn decor-btn">Закрыть</button>
+      </div>
+      <div id="tradeSkinPickerList" class="grid-2"></div>
+    </div>
+  </div>
+
+  <div id="adminAuthModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:380px;">
+      <h2 class="section-title" style="margin-bottom:8px;">Доступ администратора</h2>
+      <input id="adminPassInput" type="password" placeholder="Пароль" class="input" style="margin-bottom:10px;" />
+      <div style="display:flex; gap:8px;">
+        <button id="adminAuthCancelBtn" type="button" class="btn decor-btn" style="flex:1;">Отмена</button>
+        <button id="adminAuthSubmitBtn" type="button" class="btn btn-accent decor-btn" style="flex:1;">Войти</button>
+      </div>
+    </div>
+  </div>
+
   <div id="questsModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:520px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
-        <div>
-          <h2 class="section-title">Ежедневные цели</h2>
-          <p class="section-sub">Выполняйте задания на количество шлепков.</p>
-        </div>
+        <h2 class="section-title">Ежедневные цели</h2>
         <button id="questsCloseBtn" type="button" class="btn decor-btn">Закрыть</button>
       </div>
       <div id="questsModalList" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -349,8 +428,7 @@
 
   <div id="nickModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:420px;">
-      <h2 class="section-title" style="margin-bottom:6px;">Введите никнейм</h2>
-      <p class="section-sub" style="margin-bottom:12px;">Имя отобразится в таблице лидеров и используется для трейдов.</p>
+      <h2 class="section-title" style="margin-bottom:8px;">Введите никнейм</h2>
       <input id="nickInput" type="text" maxlength="24" placeholder="@username или ник" class="input" style="margin-bottom:10px;" />
       <button id="nickSaveBtn" type="button" class="btn btn-accent decor-btn" style="width:100%;">Начать игру</button>
     </div>
@@ -360,7 +438,7 @@
     <div class="modal-box" style="max-width:440px;">
       <h2 class="section-title" style="color:var(--danger); margin-bottom:6px;">Внимание: полный сброс при Rebirth</h2>
       <p class="section-sub" style="margin-bottom:12px; color:var(--text);">
-        При перерождении <strong>ВСЁ обнулится</strong>: баланс Персикоинов (ПК), <strong>все Криптокоины</strong> и уровни прокачки. Взамен вы получите <strong>+1.0</strong> к множителю дохода.
+        Обнулятся ПК, Криптокоины и уровни прокачки. Вы получите <strong>+1.0</strong> к множителю дохода.
       </p>
       <div style="display:flex; gap:8px;">
         <button id="rebirthCancelBtn" type="button" class="btn decor-btn" style="flex:1;">Отмена</button>
@@ -383,7 +461,7 @@
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <div>
           <div id="caseModalTitle" class="section-title">Кейс</div>
-          <div id="caseModalSub" class="section-sub">Выберите количество открытий</div>
+          <div id="caseModalSub" class="section-sub"></div>
         </div>
         <button id="caseCloseBtn" type="button" class="btn decor-btn">Закрыть</button>
       </div>
